@@ -1,0 +1,34 @@
+{
+    "name": "sync-sketch",
+    "private": true,
+    "author": "Neelabh Priyam Jha",
+    "license": "MIT",
+    "scripts": {
+        "build": "turbo run build",
+        "dev": "turbo run dev",
+        "build-server": "npm run build --workspace=@sync-sketch/server",
+        "start-server": "npm start --workspace=@sync-sketch/server",
+        "dev-client": "npm run dev --workspace=@sync-sketch/client",
+        "build-client": "npm run build --workspace=@sync-sketch/client",
+        "start-client": "npm start --workspace=@sync-sketch/client"
+    },
+    "devDependencies": {
+        "@types/node": "25.5.0",
+        "turbo": "2.8.21",
+        "typescript": "5.9.2"
+    },
+    "engines": {
+        "node": ">=18"
+    },
+    "packageManager": "npm@10.9.7",
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ],
+    "allowScripts": {
+        "bcrypt@6.0.0": true,
+        "prisma@7.8.0": true,
+        "@prisma/engines@7.8.0": true,
+        "sharp@0.34.5": true
+    }
+}
