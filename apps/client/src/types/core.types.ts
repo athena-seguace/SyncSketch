@@ -5,6 +5,8 @@ export type User = {
     createdAt: Date;
 }
 
+export type BoardAccessRole = "OWNER" | "EDITOR" | "VIEWER";
+
 export type AuthContext = {
     isLoading: boolean;
     user: User | null;

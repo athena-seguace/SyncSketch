@@ -3,14 +3,7 @@ import createValidator, { validationSchemas } from "@/shared/validator.js";
 
 const BaseElementSchema = zod.object({
     id: zod.string(),
-    color: zod.string(),
-});
-
-const ArrowElementSchema = BaseElementSchema.extend({
-    type: zod.literal("arrow"),
-    x: zod.number(),
-    y: zod.number(),
-    strokeWidth: zod.number(),
+    version: zod.number().positive()
 });
 
 const RectangleElementSchema = BaseElementSchema.extend({
@@ -19,6 +12,7 @@ const RectangleElementSchema = BaseElementSchema.extend({
     y: zod.number(),
     width: zod.number(),
     height: zod.number(),
+    color: zod.string(),
     strokeWidth: zod.number(),
 });
 
@@ -27,6 +21,7 @@ const CircleElementSchema = BaseElementSchema.extend({
     x: zod.number(),
     y: zod.number(),
     radius: zod.number(),
+    color: zod.string(),
     strokeWidth: zod.number(),
 });
 
@@ -35,19 +30,17 @@ const TextElementSchema = BaseElementSchema.extend({
     x: zod.number(),
     y: zod.number(),
     text: zod.string(),
+    color: zod.string(),
     fontSize: zod.number(),
 });
 
 const CanvasElementSchema = zod.discriminatedUnion("type", [
-    ArrowElementSchema,
     RectangleElementSchema,
     CircleElementSchema,
     TextElementSchema,
 ]);
 
-export const BoardContentSchema = zod.object({
-    elements: zod.array(CanvasElementSchema),
-});
+const BoardContentSchema = zod.array(CanvasElementSchema);
 
 const boardValidator = {
     get: createValidator(zod.object({
@@ -61,7 +54,7 @@ const boardValidator = {
     }).strict()),
     updateCanvasContent: createValidator(zod.object({
         boardId: validationSchemas.id,
-        content: BoardContentSchema
+        elements: BoardContentSchema
     }).strict()),
     createAccessRequest: createValidator(zod.object({
         boardId: validationSchemas.id,

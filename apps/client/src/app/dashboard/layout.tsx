@@ -10,10 +10,10 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     const { user, isLoading } = useAuth();
 
     useEffect(() => {
-        if (!user) {
+        if (!isLoading && !user) {
             router.replace("/auth/sign-in");
         }
-    }, [user]);
+    }, [isLoading, user, router]);
 
     if (isLoading) {
         return <LoadingPage />;

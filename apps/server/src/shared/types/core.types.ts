@@ -1,4 +1,4 @@
-export type AppErrorType = "SERVER_ERROR" | "DATABASE_ERROR";
+export type AppErrorType = "SERVER_ERROR" | "SOCKET_ERROR" | "DATABASE_ERROR";
 
 export type Session = {
     userId: string;
@@ -20,6 +20,9 @@ export type PublicService<In = void, Out = unknown> =
 
 export type PrivateService<In = void, Out = unknown> =
     (session: Session, input: In) => Promise<ServiceResolve<Out>>;
+
+export type InternalService<In = void, Out = unknown> =
+    (target: "INTERNAL", input: In) => Promise<ServiceResolve<Out>>;
 
 export enum ServiceErrorCode {
     USER_NOT_FOUND,

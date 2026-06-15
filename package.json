@@ -6,6 +6,7 @@
     "scripts": {
         "build": "turbo run build",
         "dev": "turbo run dev",
+        "server": "npm run build --workspace=@sync-sketch/server && npm start --workspace=@sync-sketch/server",
         "build-server": "npm run build --workspace=@sync-sketch/server",
         "start-server": "npm start --workspace=@sync-sketch/server",
         "dev-client": "npm run dev --workspace=@sync-sketch/client",

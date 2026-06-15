@@ -4,7 +4,7 @@ import boardControllers from "./controller.js";
 const boardRouter = Router();
 
 boardRouter.get("/", boardControllers.getAll);
-boardRouter.get("/:boardId", boardControllers.get);
+boardRouter.get("/:boardId", boardControllers.getConnectionToken);
 boardRouter.get("/:boardId/access", boardControllers.getAccessList);
 boardRouter.post("/", boardControllers.create);
 boardRouter.put("/:boardId", boardControllers.updateCanvasContent);

@@ -1,8 +1,9 @@
 import prisma from "@/shared/prisma.js";
 import { BoardAccessRole, BoardAccessStatus } from "@/generated/prisma/enums.js";
-import type { PrivateService } from "@/shared/types/index.js";
+import type { InternalService, PrivateService } from "@/shared/types/index.js";
 import { ServiceErrorCode } from "@/shared/types/index.js";
 import type { BoardContent } from "./types.js";
+import { createSocketToken } from "@/shared/utils/jwt.js";
 
 const getAll: PrivateService<void, {
     id: string;
@@ -26,22 +27,20 @@ const getAll: PrivateService<void, {
     }
 }
 
-const get: PrivateService<{
+const getConnectionToken: PrivateService<{
     boardId: string;
 }, {
-    title: string;
-    content: any;
-    createdAt: Date;
-    updatedAt: Date;
+    connectionToken: string;
 }> = async (session, { boardId }) => {
     const board = await prisma.board.findUnique({
         where: { id: boardId },
         select: {
-            title: true,
-            content: true,
             ownerId: true,
-            createdAt: true,
-            updatedAt: true
+            owner: {
+                select: {
+                    name: true
+                }
+            }
         }
     });
 
@@ -52,20 +51,73 @@ const get: PrivateService<{
         }
     }
 
-    if (board.ownerId !== session.userId) {
+    let userName = "N/A";
+    let userRole: BoardAccessRole | null = null;
+
+    if (board.ownerId === session.userId) {
+        userName = board.owner.name;
+        userRole = "OWNER"
+    }
+    else {
+        const boardAccess = await prisma.boardAccess.findFirst({
+            where: {
+                boardId,
+                userId: session.userId,
+                status: "APPROVED"
+            },
+            select: {
+                role: true,
+                user: {
+                    select: { name: true }
+                }
+            }
+        });
+
+        if (!boardAccess) {
+            return {
+                success: false,
+                errorCode: ServiceErrorCode.BOARD_ACCESS_DENIED
+            }
+        }
+
+        userName = boardAccess.user.name;
+        userRole = boardAccess.role;
+    }
+
+    const connectionToken = createSocketToken({
+        userId: session.userId,
+        userName,
+        userRole,
+        boardId,
+    });
+
+    return {
+        success: true,
+        data: { connectionToken }
+    }
+}
+
+const getCanvasElements: InternalService<{
+    boardId: string;
+}, {
+    elements: BoardContent["elements"]
+}> = async (_, { boardId }) => {
+    const board = await prisma.board.findUnique({
+        where: { id: boardId },
+        select: { content: true }
+    });
+
+    if (!board) {
         return {
             success: false,
-            errorCode: ServiceErrorCode.BOARD_ACCESS_DENIED
+            errorCode: ServiceErrorCode.BOARD_NOT_FOUND
         }
     }
 
     return {
         success: true,
         data: {
-            title: board.title,
-            content: board.content,
-            createdAt: board.createdAt,
-            updatedAt: board.updatedAt,
+            elements: board.content as BoardContent["elements"]
         }
     }
 }
@@ -151,11 +203,11 @@ const create: PrivateService<{
     }
 }
 
-const updateCanvasContent: PrivateService<{
+const updateCanvasContent: InternalService<{
     boardId: string;
-    content: BoardContent;
+    elements: BoardContent["elements"]
 }, null
-> = async (session, { boardId, content }) => {
+> = async (_, { boardId, elements }) => {
     const board = await prisma.board.findUnique({
         where: { id: boardId },
         select: { ownerId: true }
@@ -168,17 +220,9 @@ const updateCanvasContent: PrivateService<{
         }
     }
 
-    if (board.ownerId !== session.userId) {
-        return {
-            success: false,
-            errorCode: ServiceErrorCode.BOARD_ACCESS_DENIED,
-            errorMessage: "Only board owner can save canvas content."
-        }
-    }
-
     await prisma.board.update({
         where: { id: boardId },
-        data: { content }
+        data: { content: elements }
     });
 
     return {
@@ -388,7 +432,8 @@ const removeAccess: PrivateService<{
 
 const boardServices = {
     getAll,
-    get,
+    getConnectionToken,
+    getCanvasContent: getCanvasElements,
     getAccessList,
     create,
     updateCanvasContent,

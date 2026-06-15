@@ -20,7 +20,7 @@ interface AuthContextProviderProps {
 const AuthProvider = (props: AuthContextProviderProps) => {
     const router = useRouter();
 
-    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
     const [user, setUser] = useState<User | null>(null);
 
     useEffect(() => {

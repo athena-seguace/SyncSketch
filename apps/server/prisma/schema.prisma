@@ -37,6 +37,7 @@ model Board {
 }
 
 enum BoardAccessRole {
+    OWNER
     EDITOR
     VIEWER
 

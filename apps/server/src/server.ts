@@ -1,9 +1,14 @@
+import http from "http";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { initializeSocket } from "@/modules/live/socket.js";
 import centralRouter from "@/modules/router/index.js";
 
 const app = express();
+
+const server = http.createServer(app);
+initializeSocket(server);
 
 app.use(cors({
     origin: [process.env["CLIENT_URL"] ?? "http://localhost:3000"],
@@ -17,13 +22,13 @@ app.use(centralRouter);
 
 const PORT = parseInt(process.env["SERVER_PORT"] ?? "") || 5500;
 
-app.listen(PORT, (error) => {
+server.listen(PORT, (error?: Error) => {
     if (!error) {
         console.log(`server is running on port ${PORT}\n`);
         return;
     }
 
-    console.log("server failed to start.");
-    console.log("exiting...");
+    console.error("server failed to start.");
+    console.error(error);
     process.exit(1);
-})
+});

@@ -1,5 +1,5 @@
 export type { User, AuthContext } from "./core.types";
 export type {
-    CanvasElements,
+    CanvasElement,
     BoardContent,
 } from "./canvas.types";

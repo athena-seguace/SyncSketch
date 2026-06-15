@@ -24,7 +24,7 @@ const getAll: Controller = async (req, res) => {
     });
 }
 
-const get: Controller = async (req, res) => {
+const getConnectionToken: Controller = async (req, res) => {
     const validationResult = boardValidator.get({ ...req.params });
     if (!validationResult.success) {
         return res.status(400).json({
@@ -39,7 +39,7 @@ const get: Controller = async (req, res) => {
         });
     }
 
-    const service = await boardServices.get(req.session, validationResult.data);
+    const service = await boardServices.getConnectionToken(req.session, validationResult.data);
     if (!service.success) {
         switch (service.errorCode) {
             case ServiceErrorCode.BOARD_NOT_FOUND:
@@ -56,7 +56,7 @@ const get: Controller = async (req, res) => {
     }
 
     return res.status(200).json({
-        board: service.data
+        connectionToken: service.data.connectionToken
     });
 }
 
@@ -139,7 +139,7 @@ const updateCanvasContent: Controller = async (req, res) => {
         });
     }
 
-    const service = await boardServices.updateCanvasContent(req.session, validationResult.data);
+    const service = await boardServices.updateCanvasContent("INTERNAL", validationResult.data);
     if (!service.success) {
         switch (service.errorCode) {
             default:
@@ -352,7 +352,7 @@ const removeAccess: Controller = async (req, res) => {
 
 const boardControllers = {
     getAll,
-    get,
+    getConnectionToken,
     getAccessList,
     create,
     updateCanvasContent,
